@@ -39,6 +39,7 @@ h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:400;colo
 .scr.on{display:block}
 .scr.clear{background:transparent;display:none;align-items:center;justify-content:flex-end;padding:14px 4%}
 .scr.clear.on{display:flex}
+.scr.clear{pointer-events:none}.scr.clear .card{pointer-events:auto}
 .scr.dim{background:rgba(59,36,20,.35);align-items:center;justify-content:center}
 .scr.dim.on{display:flex}
 .card{background:#fff7e8;border:5px solid #e0703a;border-radius:24px;padding:16px 22px;display:flex;flex-direction:column;gap:10px;align-items:stretch;text-align:center;min-width:250px}
@@ -307,6 +308,9 @@ function cricket(c,x,y){c.save();c.translate(x,y);c.fillStyle='rgba(255,230,90,.
 
 // ---------- game state ----------
 let screen='home',T=0,demo=0;
+// 홈 화면 미리보기: 캐릭터가 스스로 점프하며 노는 모습 (조작법 안내용)
+const D={y:GROUND,vy:0,jumps:0,obs:[],bugs:[],next:70,nb:40,tap:-99};
+const DPX=150,DSP=5;
 const g={state:'ready',score:0,dist:0,speed:6,bugs:0,flash:0,lvl:0,overAt:0,newBest:false};
 const P={x:120,y:GROUND,vy:0,jumps:0,hold:false,w:70,h:34};
 let obs=[],bugs=[],parts=[],amb=[],nextObs=60,nextBug=200;
@@ -314,6 +318,7 @@ const GRAV=.72,JUMP=-13.2,JUMP2=-11.5;
 
 function resetRun(){Object.assign(g,{state:'ready',score:0,dist:0,speed:6,bugs:0,flash:0,lvl:0});obs=[];bugs=[];parts=[];nextObs=70;nextBug=160;P.y=GROUND;P.vy=0;P.jumps=0;P.h=charOf(S.char).h}
 function press(){
+ if(screen==='home'){sfx.tap();startGame(S.season);return}
  if(screen!=='game')return;
  if(g.state==='ready'){g.state='run';sfx.tap();return}
  if(g.state==='over'){if(T-g.overAt>35)again();return}
@@ -358,6 +363,39 @@ function gameOver(){
  updWallet();
 }
 function again(){$('s-over').classList.remove('on');resetRun()}
+function updDemo(){
+ demo+=DSP;
+ if(--D.next<=0){const list=SEASONS[S.season].obs.filter(k=>OBS[k].h<=62);const k=list[Math.floor(Math.random()*list.length)];D.obs.push({k,se:S.season,...OBS[k],x:W+20});D.next=95+Math.random()*80}
+ if(--D.nb<=0){D.bugs.push({x:W+20,y:GROUND-70-Math.random()*90,ph:0});D.nb=110+Math.random()*90}
+ for(const o of D.obs)o.x-=DSP;D.obs=D.obs.filter(o=>o.x>-120);
+ for(const b of D.bugs){b.x-=DSP;b.ph+=.15}
+ // 자동 점프: 장애물이 가까워지거나 귀뚜라미가 머리 위에 오면
+ const front=DPX+62;
+ const needObs=D.obs.some(o=>o.x-front>4&&o.x-front<26);
+ const needBug=D.bugs.some(b=>!b.got&&b.x-front>40&&b.x-front<62&&b.y<GROUND-60);
+ if(D.y>=GROUND&&(needObs||needBug)){D.vy=JUMP;D.jumps=1;D.tap=T;}
+ else if(D.jumps===1&&D.vy>-1&&D.bugs.some(b=>!b.got&&b.y<D.y-110&&Math.abs(b.x-(DPX+40))<70)){D.vy=JUMP2;D.jumps=2;D.tap=T}
+ D.vy+=GRAV;D.y+=D.vy;if(D.y>=GROUND){D.y=GROUND;D.vy=0;D.jumps=0}
+ for(const b of D.bugs){if(!b.got&&Math.abs(b.x-(DPX+45))<45&&Math.abs(b.y+Math.sin(b.ph)*6-(D.y-25))<40){b.got=1;sparkle(b.x,b.y)}}
+ D.bugs=D.bugs.filter(b=>b.x>-40&&!b.got);
+}
+function drawDemo(){
+ for(const o of D.obs)obstacle(ctx,o);for(const b of D.bugs)cricket(ctx,b.x,b.y+Math.sin(b.ph)*6);
+ // 점프할 때 "탭!" 표시
+ const k=T-D.tap;
+ if(k<28){const a=1-k/28;ctx.save();ctx.globalAlpha=a;ctx.strokeStyle='#e0703a';ctx.lineWidth=4;
+  for(const r of[14+k*1.4,6+k*.8]){ctx.beginPath();ctx.arc(DPX+40,D.y-95,r,0,7);ctx.stroke()}
+  ctx.fillStyle='#e0703a';ctx.font='26px Jua, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(D.jumps===2?'한 번 더 탭!':'탭!',DPX+40,D.y-130);ctx.restore()}
+ // 조작법 말풍선
+ const x=22,y=20,w=330,h=104;
+ ctx.fillStyle='rgba(255,247,232,.94)';rr(ctx,x,y,w,h,20);ctx.fill();ctx.strokeStyle='#e0703a';ctx.lineWidth=4;ctx.stroke();
+ ctx.textAlign='left';ctx.textBaseline='middle';
+ ctx.fillStyle='#e0703a';ctx.font='24px Jua, sans-serif';ctx.fillText('탭하면 점프!',x+18,y+28);
+ ctx.fillStyle='#3b2414';ctx.font='18px Jua, sans-serif';ctx.fillText('공중에서 한 번 더 누르면 2단 점프',x+18,y+56);
+ cricket(ctx,x+30,y+82);ctx.fillText('귀뚜라미를 먹으면 +10점',x+52,y+83);
+ // 바로 시작 안내 (깜빡임)
+ if(T%80<56){ctx.fillStyle='rgba(59,36,20,.72)';rr(ctx,DPX-40,GROUND+22,250,38,19);ctx.fill();ctx.fillStyle='#fff';ctx.font='19px Jua, sans-serif';ctx.textAlign='center';ctx.fillText('여기를 누르면 바로 시작',DPX+85,GROUND+42)}
+}
 function updParts(){for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--}parts=parts.filter(p=>p.life>0)}
 function updAmb(sp){
  const a=SEASONS[S.season].amb;
@@ -373,13 +411,14 @@ function draw(){
  const inGame=screen==='game',dist=inGame?g.dist:demo;
  scene(ctx,S.season,dist);
  if(inGame){for(const o of obs)obstacle(ctx,o);for(const b of bugs)cricket(ctx,b.x,b.y+Math.sin(b.ph)*6)}
- const py=inGame?P.y:GROUND,px=inGame?P.x:(screen==='home'?170:120);
- const tilt=inGame&&py<GROUND?Math.max(-.25,Math.min(.25,P.vy*.02)):0;
+ if(screen==='home')drawDemo();
+ const py=inGame?P.y:(screen==='home'?D.y:GROUND),px=inGame?P.x:(screen==='home'?DPX:120);
+ const vy=inGame?P.vy:D.vy,tilt=py<GROUND?Math.max(-.25,Math.min(.25,vy*.02)):0;
  ctx.save();ctx.translate(px+35,py);
  if(py>=GROUND-1){ctx.fillStyle='rgba(80,50,20,.16)';el(ctx,0,2,40,6)}
  ctx.rotate(tilt);
  const mode=inGame&&g.state==='over'?'dead':(T%180<6?'blink':'');
- drawChar(ctx,S.char,T,(!inGame)||(g.state==='run'&&py>=GROUND-.5),mode);
+ drawChar(ctx,S.char,T,inGame?(g.state==='run'&&py>=GROUND-.5):py>=GROUND-.5,mode);
  ctx.restore();
  for(const p of parts){ctx.globalAlpha=Math.max(0,p.life/24);ctx.fillStyle=p.c;el(ctx,p.x,p.y,p.r,p.r)}ctx.globalAlpha=1;
  drawAmb(ctx);
@@ -476,6 +515,7 @@ window.addEventListener('pointerup',release);
 function pause(){if(g.state!=='run')return;g.state='pause';$('s-pause').classList.add('on')}
 function resume(){g.state='run';$('s-pause').classList.remove('on')}
 window.addEventListener('keydown',e=>{
+ if(screen==='home'&&(e.code==='Space'||e.code==='Enter')&&!(e.target&&e.target.closest&&e.target.closest('button'))){e.preventDefault();press();return}
  if(screen!=='game')return;
  if(e.code==='Space'||e.code==='ArrowUp'||e.code==='KeyW'){e.preventDefault();if(e.repeat)return;if(g.state==='pause')resume();else press()}
  else if(e.code==='KeyP'||e.code==='Escape'){if(g.state==='run')pause();else if(g.state==='pause')resume()}
@@ -496,6 +536,7 @@ function loop(now){
  acc+=Math.min(100,now-last);last=now;
  while(acc>=STEP){T++;acc-=STEP;
   if(screen==='game'){if(g.state==='run')update();updParts();updAmb(g.state==='run'?g.speed:0)}
+  else if(screen==='home'){updDemo();updParts();updAmb(DSP)}
   else{demo+=3;updParts();updAmb(3)}}
  draw();
  if(T%2===0)for(const f of previews)f();
