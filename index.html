@@ -443,7 +443,7 @@ function charPreview(k,id,bg){
 function mapPreview(k,se){const s=sizeCv(k),c=s.c;c.setTransform(s.r*s.w/W,0,0,s.r*s.h/H,0,0);scene(c,se,0);const ok=SEASONS[se].obs[1];obstacle(c,{k:ok,se,...OBS[ok],x:560});c.save();c.translate(200,GROUND);drawChar(c,S.char,0,false,'');c.restore()}
 
 // ---------- screens ----------
-function updWallet(){const t='귀뚜라미 '+S.wallet+'마리';$('wal').textContent=t;$('homeWal').textContent='가진 '+t;$('closetWal').textContent=t}
+function updWallet(){const t='모은 귀뚜라미 '+S.wallet+'마리';$('wal').textContent=t;$('homeWal').textContent=S.wallet>0?'모은 귀뚜라미 '+S.wallet+'마리 · 옷장에서 쓸 수 있어요':'달리면서 귀뚜라미를 모아 옷장에서 꾸며 봐요';$('closetWal').textContent=t}
 function show(name){
  for(const s of document.querySelectorAll('.scr'))s.classList.remove('on');
  screen=name;previews=[];
