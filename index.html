@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>게코 런</title>
-<meta name="claude:search" content="귀여운 반려동물이 봄, 여름, 가을, 겨울 맵을 달리며 장애물을 점프로 피하고 귀뚜라미를 모으는 달리기 게임입니다. 동물원에서 크레스티드 게코, 레오파드 게코, 펫테일 게코, 고양이, 강아지, 뱀 중 캐릭터를 고르고, 옷장에서 모은 귀뚜라미로 모자와 안경, 목걸이를 사서 꾸밀 수 있습니다. 따뜻한 색감의 테라리움 상자 안에 그려진 엔드리스 러너 장르의 웹 게임입니다.">
+<meta name="claude:search" content="귀여운 반려동물이 봄, 여름, 가을, 겨울 맵을 달리며 장애물을 점프로 피하고 귀뚜라미를 모으는 달리기 게임입니다. 동물원에서 크레스티드 게코, 레오파드 게코, 펫테일 게코, 고양이, 강아지, 뱀 중 캐릭터를 고르고, 옷장에서 모은 귀뚜라미로 모자와 안경, 목걸이를 사서 꾸밀 수 있고, 판마다 점수가 저장되어 내 기록 랭킹에서 전체와 계절별 순위를 볼 수 있습니다. 따뜻한 색감의 테라리움 상자 안에 그려진 엔드리스 러너 장르의 웹 게임입니다.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e0703a">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -65,6 +65,23 @@ button:focus-visible{outline:3px solid #3b7bd9;outline-offset:2px}
 .item.on{border-color:#e0703a;background:#fff0e4}
 .item.lock{opacity:.75}
 .msg{min-height:24px;color:#c2412d;font-size:17px;margin-top:8px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tab{font-size:17px;background:#fff;border:3px solid #ecd3b4;border-radius:999px;padding:6px 16px;min-height:44px}
+.tab.on{border-color:#e0703a;background:#e0703a;color:#fff}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;margin:0 0 10px;font-size:17px;color:#7a5a40}
+.stats b{color:#3b2414;font-weight:400;font-size:20px}
+.rank{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.rank li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:10px;background:#fff;border:3px solid #ecd3b4;border-radius:14px;padding:6px 12px}
+.rank li.new{border-color:#e0703a;background:#fff0e4}
+.rank .no{font-size:22px;text-align:center;color:#7a5a40}
+.rank li:nth-child(1) .no{color:#d4a20b}.rank li:nth-child(2) .no{color:#8a96a8}.rank li:nth-child(3) .no{color:#b8733a}
+.rank .who{font-size:17px;line-height:1.2}.rank .who small{display:block;font-size:14px;color:#7a5a40}
+.rank .sc{font-size:24px;text-align:right;white-space:nowrap}
+.empty{padding:24px;text-align:center;color:#7a5a40;background:#fff;border-radius:14px}
+.danger{margin-top:14px;font-size:15px;background:transparent;border:2px solid #c9a98a;border-radius:999px;padding:6px 14px;min-height:44px;color:#7a5a40}
+.danger.sure{border-color:#c2412d;color:#c2412d}
+.note{font-size:14px;color:#7a5a40;margin-top:10px}
 .hudb{position:absolute;top:10px;left:10px;display:none;gap:8px}
 .hudb.on{display:flex}
 .hudb button{font-size:17px;background:rgba(255,255,255,.85);border:3px solid #e0703a;border-radius:999px;padding:4px 14px;min-height:44px}
@@ -83,8 +100,9 @@ button.snd{font-size:16px;color:var(--ink);background:transparent;border:2px sol
 <div class="scr clear" id="s-home"><div class="card">
 <h2 id="homeName"></h2><p id="homeWal"></p>
 <button class="btn main" data-go="maps" type="button">도전하기</button>
-<button class="btn" data-go="zoo" type="button">동물원</button>
-<button class="btn" data-go="closet" type="button">옷장</button>
+<div class="row2"><button class="btn" data-go="zoo" type="button">동물원</button>
+<button class="btn" data-go="closet" type="button">옷장</button></div>
+<button class="btn" data-go="rank" type="button">내 기록 랭킹</button>
 </div></div>
 
 <div class="scr" id="s-maps"><div class="top"><h2>어느 계절로 갈까?</h2><button class="btn" data-go="home" type="button">홈으로</button></div><div class="grid" id="mapGrid"></div></div>
@@ -94,10 +112,15 @@ button.snd{font-size:16px;color:var(--ink);background:transparent;border:2px sol
 <div class="scr" id="s-closet"><div class="top"><h2>옷장</h2><span id="closetWal"></span><button class="btn" data-go="home" type="button">홈으로</button></div>
 <div class="closet"><div><canvas id="closetCv"></canvas><div class="msg" id="msg"></div></div><div id="slots"></div></div></div>
 
+<div class="scr" id="s-rank"><div class="top"><h2>내 기록 랭킹</h2><button class="btn" data-go="home" type="button">홈으로</button></div>
+<div class="tabs" id="rankTabs"></div><div class="stats" id="rankStats"></div><ol class="rank" id="rankList"></ol>
+<button class="danger" id="bClear" type="button">기록 모두 지우기</button>
+<p class="note">기록은 이 기기의 이 브라우저에만 저장돼요. 다른 기기나 다른 브라우저와는 따로예요. 브라우저의 방문 기록·사이트 데이터를 지우면 기록도 함께 지워져요.</p></div>
+
 <div class="scr dim" id="s-pause"><div class="card"><h2>잠깐 쉬는 중</h2>
 <button class="btn main" id="bResume" type="button">계속하기</button><button class="btn" data-go="home" type="button">홈으로</button></div></div>
 
-<div class="scr dim" id="s-over"><div class="card"><h2 id="overT"></h2><p id="overP"></p><p id="overB"></p>
+<div class="scr dim" id="s-over"><div class="card"><h2 id="overT"></h2><p id="overP"></p><p id="overB"></p><p id="overR" style="color:#e0703a"></p>
 <button class="btn main" id="bAgain" type="button">다시 하기</button>
 <button class="btn" data-go="maps" type="button">다른 계절</button>
 <button class="btn" data-go="home" type="button">홈으로</button></div></div>
@@ -140,6 +163,13 @@ if(!CHARS.some(c=>c.id===S.char))S.char='crested';
 if(!SEASONS[S.season])S.season='summer';
 if(!Array.isArray(S.owned))S.owned=['bow','glasses'];
 if(!S.eq||typeof S.eq!=='object')S.eq={hat:'',face:'',neck:''};
+// 판마다 기록: 점수 높은 순으로 최대 500개 보관 (브라우저 데이터가 지워지기 전까지 유지)
+let REC=store.get('geckoRun.records',[]);if(!Array.isArray(REC))REC=[];
+REC=REC.filter(r=>r&&typeof r.s==='number'&&SEASONS[r.se]);
+let PLAYS=+store.get('geckoRun.plays',REC.length)||REC.length;
+const REC_MAX=500;
+function addRecord(r){REC.push(r);REC.sort((a,b)=>b.s-a.s||a.t-b.t);if(REC.length>REC_MAX)REC.length=REC_MAX;PLAYS++;store.set('geckoRun.records',REC);store.set('geckoRun.plays',PLAYS)}
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()}).catch(()=>{})}catch(e){}
 function save(){store.set('geckoRun.wallet',S.wallet);store.set('geckoRun.owned',S.owned);store.set('geckoRun.eq',S.eq);store.set('geckoRun.char',S.char);store.set('geckoRun.season',S.season);store.set('geckoRun.sound',S.sound);store.set('geckoRun.bests',S.best)}
 const charOf=id=>CHARS.find(c=>c.id===id);
 
@@ -321,6 +351,9 @@ function gameOver(){
  $('overT').textContent=g.newBest?'새 최고 기록!':'앗, 부딪혔어요';
  $('overP').textContent='점수 '+g.score+' · 귀뚜라미 '+g.bugs+'마리';
  $('overB').textContent=SEASONS[S.season].name+' 최고 기록 '+S.best[S.season];
+ const rec={s:g.score,b:g.bugs,se:S.season,ch:S.char,t:Date.now()};addRecord(rec);lastRec=rec;
+ const all=REC.indexOf(rec)+1,sea=REC.filter(r=>r.se===S.season).indexOf(rec)+1;
+ $('overR').textContent=all>0&&all<=10?'내 기록 전체 '+all+'등!':(sea>0&&sea<=10?SEASONS[S.season].name+' 맵 '+sea+'등!':'');
  setTimeout(()=>{if(g.state==='over'&&screen==='game'){$('s-over').classList.add('on');$('bAgain').focus({preventScroll:true})}},450);
  updWallet();
 }
@@ -382,6 +415,7 @@ function show(name){
  if(name==='maps')renderMaps();
  if(name==='zoo')renderZoo();
  if(name==='closet')renderCloset();
+ if(name==='rank')renderRank();
  if(name!=='game')$('s-'+name).classList.add('on');
  updWallet();
 }
@@ -408,6 +442,24 @@ function clickItem(id){
  else{m.style.color='#c2412d';m.textContent='귀뚜라미가 '+(it.cost-S.wallet)+'마리 더 필요해요. 달리면서 모아 보세요!'}
  save();renderCloset();updWallet();
 }
+let lastRec=null,rankTab='all',clearArm=0;
+function fmtDate(t){const d=new Date(t),n=new Date(),p=v=>String(v).padStart(2,'0');return(d.getFullYear()!==n.getFullYear()?d.getFullYear()+'년 ':'')+(d.getMonth()+1)+'월 '+d.getDate()+'일 '+p(d.getHours())+':'+p(d.getMinutes())}
+function renderRank(){
+ const tabs=[['all','전체']].concat(Object.keys(SEASONS).map(k=>[k,SEASONS[k].name]));
+ $('rankTabs').innerHTML=tabs.map(([k,n])=>`<button class="tab${k===rankTab?' on':''}" data-rt="${k}" type="button">${n}</button>`).join('');
+ const list=rankTab==='all'?REC:REC.filter(r=>r.se===rankTab);
+ const today=new Date();today.setHours(0,0,0,0);
+ const todayBest=list.filter(r=>r.t>=today.getTime()).reduce((m,r)=>Math.max(m,r.s),0);
+ const totalBugs=list.reduce((m,r)=>m+(r.b||0),0);
+ $('rankStats').innerHTML=`<span>최고 점수 <b>${list[0]?list[0].s:0}</b></span><span>오늘 최고 <b>${todayBest}</b></span><span>저장된 판 <b>${list.length}</b></span>`+(rankTab==='all'?`<span>지금까지 한 판 <b>${PLAYS}</b></span>`:'')+`<span>귀뚜라미 <b>${totalBugs}</b></span>`;
+ $('rankList').innerHTML=list.length?list.slice(0,10).map((r,i)=>`<li class="${r===lastRec?'new':''}"><span class="no">${i+1}</span><span class="who">${(charOf(r.ch)||{name:'?'}).name} · ${SEASONS[r.se].name}<small>${fmtDate(r.t)} · 귀뚜라미 ${r.b||0}마리${r===lastRec?' · 방금 기록':''}</small></span><span class="sc">${r.s}</span></li>`).join(''):'<li class="empty" style="display:block">아직 기록이 없어요. 한 판 달려 볼까요?</li>';
+ clearArm=0;const bc=$('bClear');bc.classList.remove('sure');bc.textContent='기록 모두 지우기';
+}
+function clearRecords(){
+ const bc=$('bClear');
+ if(!clearArm){clearArm=1;bc.classList.add('sure');bc.textContent='정말 지울까요? 한 번 더 누르면 지워져요';return}
+ REC=[];PLAYS=0;lastRec=null;S.best={spring:0,summer:0,autumn:0,winter:0};store.set('geckoRun.records',REC);store.set('geckoRun.plays',0);save();renderRank();
+}
 function startGame(se){S.season=se;save();amb=[];resetRun();show('game')}
 
 // ---------- input ----------
@@ -415,6 +467,8 @@ document.addEventListener('click',e=>{
  const go=e.target.closest('[data-go]');if(go){sfx.tap();show(go.dataset.go);return}
  const se=e.target.closest('[data-se]');if(se){startGame(se.dataset.se);return}
  const ch=e.target.closest('[data-ch]');if(ch){S.char=ch.dataset.ch;save();sfx.tap();renderZoo();return}
+ const rt=e.target.closest('[data-rt]');if(rt){rankTab=rt.dataset.rt;sfx.tap();renderRank();return}
+ if(e.target.id==='bClear'){clearRecords();return}
  const it=e.target.closest('[data-it]');if(it)clickItem(it.dataset.it);
 });
 cv.addEventListener('pointerdown',e=>{e.preventDefault();press()});
