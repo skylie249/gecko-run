@@ -2,7 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
 <title>콩콩펫런</title>
 <meta name="claude:search" content="콩콩펫런은 귀여운 반려동물이 봄, 여름, 가을, 겨울 맵을 달리며 장애물을 점프로 피하고 귀뚜라미를 모으는 달리기 게임입니다. 동물원에서 크레스티드 게코, 레오파드 게코, 펫테일 게코, 고양이, 강아지, 뱀 중 친구를 고르고, 옷장에서 이름을 지어 주고 모자와 안경, 목걸이로 꾸밀 수 있습니다. 친구마다 능력이 다르고, 달릴수록 날아오는 새와 튀는 공, 굴러오는 돌이 나오며 보너스 타임도 있습니다. 캐릭터마다 다른 배경음악을 고를 수 있고, 판마다 점수가 저장되어 내 기록 랭킹에서 순위를 봅니다. 엔드리스 러너 장르의 웹 게임입니다.">
 <link rel="manifest" href="manifest.webmanifest">
@@ -27,13 +27,14 @@ LAYOUT: 작은 제목, 큰 게임 상자, 상자 안에서 홈·동물원·옷�
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.4 "Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
-header{width:min(1100px,100%);padding:12px max(3vw,12px) 6px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+html{height:100dvh}
+body{margin:0;min-height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);background:var(--bg);color:var(--ink);font:17px/1.4 "Jua","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;display:flex;flex-direction:column;align-items:center;justify-content:center;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+header{width:min(1100px,100%);box-sizing:border-box;padding-inline:8px!important;padding:12px max(3vw,12px) 6px;display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:400;color:var(--frame)}
 .wal{font-size:18px;color:var(--soft)}
-.tank{width:min(1100px,100% - 2*max(3vw,12px));border:10px solid var(--frame);border-radius:22px;background:#bfe4f0;box-shadow:0 10px 0 rgba(0,0,0,.12);overflow:hidden;position:relative;touch-action:none;color:#3b2414}
+.tank{width:min(1100px,100% - 2*max(3vw,12px));flex:none;border:10px solid var(--frame);border-radius:22px;background:#bfe4f0;box-shadow:0 10px 0 rgba(0,0,0,.12);overflow:hidden;position:relative;touch-action:none;color:#3b2414}
 #c{display:block;width:100%;height:auto;aspect-ratio:900/400;cursor:pointer}
-.tank.menu{min-height:min(560px,78vh)}.tank.menu #c{position:absolute;inset:0;height:100%;object-fit:cover}
+.tank.menu{min-height:min(560px,var(--mh,78vh))}.tank.menu #c{position:absolute;inset:0;height:100%;object-fit:cover}
 #mapGrid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
 .scr{position:absolute;inset:0;overflow:auto;display:none;padding:14px 16px;background:rgba(255,247,232,.93)}
 .scr.on{display:block}
@@ -96,10 +97,41 @@ button:focus-visible{outline:3px solid #3b7bd9;outline-offset:2px}
 .hudb{position:absolute;top:10px;left:10px;display:none;gap:8px}
 .hudb.on{display:flex}
 .hudb button{font-size:17px;background:rgba(255,255,255,.85);border:3px solid #e0703a;border-radius:999px;padding:4px 14px;min-height:44px}
-.help{width:min(1100px,100%);padding:10px max(3vw,12px) 18px;color:var(--soft);font-size:16px;display:flex;gap:14px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.help{width:min(1100px,100%);padding-inline:8px!important;padding:10px max(3vw,12px) 18px;color:var(--soft);font-size:16px;display:flex;gap:8px 14px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+.hl{display:flex;flex-wrap:wrap;gap:4px 16px}.hl span{white-space:nowrap}
+@media(hover:none) and (pointer:coarse){.kb{display:none}}
+.rot{position:fixed;inset:0;z-index:50;background:var(--bg);display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.rot.on{display:flex}.rot h2{margin:0;font-size:28px;font-weight:400;color:var(--frame)}.rot p{margin:0;font-size:18px}
+.rot .ph{width:70px;height:120px;border:6px solid var(--frame);border-radius:16px;animation:turn 2s ease-in-out infinite}
+@keyframes turn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+@media(prefers-reduced-motion:reduce){.rot .ph{animation:none;transform:rotate(-90deg)}}
 .help b{color:var(--ink);font-weight:400}
 button.snd{font-size:16px;color:var(--ink);background:transparent;border:2px solid var(--soft);border-radius:999px;padding:8px 16px;min-height:44px}
-@media(max-width:700px){.closet{grid-template-columns:1fr}.card{min-width:0;padding:12px}.card h2{font-size:24px}.btn{font-size:17px;min-height:44px}.btn.main{font-size:19px}.scr.clear{justify-content:center}}
+/* 낮은 화면(휴대폰 가로): 머리글·설명을 줄이고 메뉴를 촘촘하게 */
+@media(max-height:560px){
+ header{padding:4px max(3vw,12px) 2px}h1{font-size:24px}.wal{font-size:15px}
+ .tank{border-width:6px;border-radius:16px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
+ .help{padding:4px max(3vw,12px) 6px;font-size:13px}button.snd{font-size:13px;min-height:34px;padding:4px 12px}
+ .scr{padding:8px 10px}.scr.clear{padding:6px 2%}
+ .top{margin-bottom:6px}.top h2{font-size:20px}
+ .btn{font-size:16px;min-height:40px;padding:4px 16px}.btn.main{font-size:18px}
+ .card{padding:8px 14px;gap:6px;border-width:4px;border-radius:18px;min-width:0}.card h2{font-size:20px}.card p{font-size:14px}.card ul{font-size:14px}
+ .grid{grid-template-columns:repeat(auto-fill,minmax(min(130px,100%),1fr));gap:8px}
+ #mapGrid{grid-template-columns:repeat(auto-fit,minmax(min(140px,100%),1fr))}
+ .pick{padding:5px;font-size:15px;border-radius:14px}.pick small{font-size:12px}
+ .closet{gap:10px}.closet canvas{aspect-ratio:16/8}
+ .slot h3{font-size:16px;margin:2px 0 4px}.item{min-height:40px;font-size:14px;padding:4px 8px}.item small{font-size:12px}
+ .namebox{padding:6px 8px;margin-top:6px}.namebox label{font-size:15px}.nmrow input{min-height:40px;font-size:16px}
+ .tabs{gap:6px;margin-bottom:6px}.tab{font-size:14px;min-height:36px;padding:4px 12px}
+ .stats{font-size:14px;margin-bottom:6px}.stats b{font-size:16px}
+ .rank li{padding:3px 10px;grid-template-columns:34px minmax(0,1fr) auto}.rank .sc{font-size:19px}.rank .no{font-size:18px}.rank .who{font-size:15px}
+ .hudb{top:6px;left:6px}.hudb button{font-size:14px;min-height:36px;padding:2px 10px}
+ .note{font-size:12px}
+}
+@media(max-height:420px){header{display:none}#homeAb{display:none}}
+/* 세로 화면(태블릿 세로 등): 홈 메뉴를 게임 화면 아래로 */
+@media(orientation:portrait){.tank.home #s-home{position:static;display:flex;justify-content:center;padding:12px;background:#fff7e8}.tank.home #s-home .card{width:min(520px,100%);border:0;padding:4px}}
+@media(max-width:700px) and (orientation:portrait){.closet{grid-template-columns:1fr}.card{min-width:0;padding:12px}.card h2{font-size:24px}.btn{font-size:17px;min-height:44px}.btn.main{font-size:19px}.scr.clear{justify-content:center}}
 </style>
 </head>
 <body>
@@ -153,7 +185,8 @@ button.snd{font-size:16px;color:var(--ink);background:transparent;border:2px sol
 <button class="btn" data-go="maps" type="button">다른 계절</button>
 <button class="btn" data-go="home" type="button">홈으로</button></div></div>
 </div>
-<div class="help"><span><b>점프</b> 화면 탭 · 스페이스 · ↑ &nbsp; <b>2단 점프</b> 공중에서 한 번 더 &nbsp; <b>귀뚜라미</b> +10점, 옷장에서 쓸 수 있어요</span><button class="snd" id="snd" type="button"></button></div>
+<div class="help"><div class="hl"><span><b>점프</b> 화면 탭<span class="kb"> · 스페이스 · ↑</span></span><span><b>2단 점프</b> 공중에서 한 번 더</span><span><b>귀뚜라미</b> +10점, 옷장에서 사용</span><span class="kb"><b>일시정지</b> P · Esc</span></div><button class="snd" id="snd" type="button"></button></div>
+<div class="rot" id="rot"><div class="ph" aria-hidden="true"></div><h2>휴대폰을 가로로 돌려 주세요</h2><p>가로 화면에서 더 크게 즐길 수 있어요.</p><button class="btn" id="rotOk" type="button">세로로 그냥 할래요</button></div>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -567,7 +600,7 @@ function draw(){
   if(S.char==='snake'&&P.inv<=0){ctx.fillStyle='rgba(0,0,0,.12)';rr(ctx,16,102,120,8,4);ctx.fill();ctx.fillStyle='#7cc47a';rr(ctx,16,102,120*P.ab/600,8,4);ctx.fill()}
   if(g.bonus>0){ctx.fillStyle='rgba(0,0,0,.12)';rr(ctx,W/2-100,112,200,8,4);ctx.fill();ctx.fillStyle='#2f8a4a';rr(ctx,W/2-100,112,200*g.bonus/240,8,4);ctx.fill()}
   ctx.textAlign='center';
-  if(g.state==='ready'){ctx.fillStyle='rgba(255,247,232,.92)';rr(ctx,W/2-250,120,500,128,22);ctx.fill();ctx.strokeStyle='#e0703a';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#e0703a';ctx.font='32px Jua, sans-serif';ctx.fillText(SEASONS[S.season].name+' 맵',W/2,134);ctx.fillStyle='#3b2414';ctx.font='22px Jua, sans-serif';ctx.fillText('탭하거나 스페이스를 누르면 출발!',W/2,176);ctx.fillStyle='#7a5a40';ctx.font='18px Jua, sans-serif';ctx.fillText('능력 · '+charOf(S.char).ab+': '+charOf(S.char).ad,W/2,212)}
+  if(g.state==='ready'){ctx.fillStyle='rgba(255,247,232,.92)';rr(ctx,W/2-250,120,500,128,22);ctx.fill();ctx.strokeStyle='#e0703a';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#e0703a';ctx.font='32px Jua, sans-serif';ctx.fillText(SEASONS[S.season].name+' 맵',W/2,134);ctx.fillStyle='#3b2414';ctx.font='22px Jua, sans-serif';ctx.fillText(TOUCH?'화면을 탭하면 출발!':'탭하거나 스페이스를 누르면 출발!',W/2,176);ctx.fillStyle='#7a5a40';ctx.font='18px Jua, sans-serif';ctx.fillText('능력 · '+charOf(S.char).ab+': '+charOf(S.char).ad,W/2,212)}
  }
 }
 
@@ -588,6 +621,7 @@ function show(name){
  screen=name;previews=[];
  $('hudb').classList.toggle('on',name==='game');
  $('tank').classList.toggle('menu',name!=='game'&&name!=='home');
+ $('tank').classList.toggle('home',name==='home');setTimeout(layout,0);
  if(name!=='game'&&g.state==='run')g.state='pause';
  if(name==='home'){$('homeName').textContent='오늘의 친구 · '+nm(S.char);$('homeAb').textContent='능력 · '+charOf(S.char).ab+': '+charOf(S.char).ad}
  if(name==='maps')renderMaps();
@@ -691,7 +725,24 @@ $('bAgain').addEventListener('click',again);
 const snd=$('snd');const sndTxt=()=>{snd.textContent=S.sound?'효과음 켜짐':'효과음 꺼짐'};sndTxt();
 snd.addEventListener('click',()=>{S.sound=!S.sound;save();sndTxt();sfx.tap()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='game')pause();try{if(ac){if(document.hidden)ac.suspend();else ac.resume()}}catch(e){}});
-window.addEventListener('resize',()=>{dpr=R();cv.width=W*dpr;cv.height=H*dpr;if(screen==='maps')renderMaps();if(screen==='zoo')renderZoo();if(screen==='closet')renderCloset()});
+// 화면 크기에 맞춰 게임 상자 크기 조절 (휴대폰 가로·태블릿·PC)
+const TOUCH=matchMedia('(hover:none) and (pointer:coarse)').matches;
+let rotSkip=false;
+function layout(){
+ const vw=document.documentElement.clientWidth,vh=window.innerHeight,hd=document.querySelector('header'),hp=document.querySelector('.help'),tk=$('tank');
+ const bw=parseFloat(getComputedStyle(tk).borderLeftWidth)||10;
+ const hh=hd.offsetHeight;
+ const avail=Math.max(160,vh-hh-hp.offsetHeight-14);
+ const side=vw<700?16:Math.max(24,vw*.05);
+ const w=Math.max(260,Math.min(1400,vw-side,(avail-2*bw)*900/400+2*bw));
+ tk.style.width=w+'px';hd.style.width=hp.style.width=Math.min(vw,w+16)+'px';tk.style.setProperty('--mh',avail+'px');
+ const portraitPhone=TOUCH&&vh>vw&&vw<600;
+ $('rot').classList.toggle('on',portraitPhone&&!rotSkip);
+}
+layout();setTimeout(layout,300);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
+window.addEventListener('orientationchange',()=>setTimeout(layout,250));
+$('rotOk').addEventListener('click',()=>{rotSkip=true;layout()});
+window.addEventListener('resize',()=>{layout();dpr=R();cv.width=W*dpr;cv.height=H*dpr;if(screen==='maps')renderMaps();if(screen==='zoo')renderZoo();if(screen==='closet')renderCloset()});
 
 // ---------- loop ----------
 let last=performance.now(),acc=0;const STEP=1000/60;
