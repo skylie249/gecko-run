@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>게코 런</title>
-<meta name="claude:search" content="귀여운 반려동물이 봄, 여름, 가을, 겨울 맵을 달리며 장애물을 점프로 피하고 귀뚜라미를 모으는 달리기 게임입니다. 동물원에서 크레스티드 게코, 레오파드 게코, 펫테일 게코, 고양이, 강아지, 뱀 중 캐릭터를 고르고, 옷장에서 모은 귀뚜라미로 모자와 안경, 목걸이를 사서 꾸밀 수 있고, 판마다 점수가 저장되어 내 기록 랭킹에서 전체와 계절별 순위를 볼 수 있습니다. 따뜻한 색감의 테라리움 상자 안에 그려진 엔드리스 러너 장르의 웹 게임입니다.">
+<title>콩콩펫런</title>
+<meta name="claude:search" content="콩콩펫런은 귀여운 반려동물이 봄, 여름, 가을, 겨울 맵을 달리며 장애물을 점프로 피하고 귀뚜라미를 모으는 달리기 게임입니다. 동물원에서 크레스티드 게코, 레오파드 게코, 펫테일 게코, 고양이, 강아지, 뱀 중 친구를 고르고, 옷장에서 이름을 지어 주고 모자와 안경, 목걸이로 꾸밀 수 있습니다. 캐릭터마다 다른 배경음악을 고를 수 있고, 판마다 점수가 저장되어 내 기록 랭킹에서 순위를 봅니다. 엔드리스 러너 장르의 웹 게임입니다.">
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#e0703a">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="게코 런">
+<meta name="apple-mobile-web-app-title" content="콩콩펫런">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -83,6 +83,14 @@ button:focus-visible{outline:3px solid #3b7bd9;outline-offset:2px}
 .danger{margin-top:14px;font-size:15px;background:transparent;border:2px solid #c9a98a;border-radius:999px;padding:6px 14px;min-height:44px;color:#7a5a40}
 .card ul{margin:0;padding:0;list-style:none;text-align:left;font-size:17px;display:grid;gap:4px}
 .card .gone{color:#c2412d}.card .keep{color:#2f8a4a}
+.namebox{margin-top:10px;background:#fff;border:3px solid #ecd3b4;border-radius:16px;padding:10px 12px}
+.namebox label{display:block;font-size:18px;color:#e0703a;margin-bottom:6px}
+.nmrow{display:flex;gap:8px}
+.nmrow input{flex:1;font:inherit;font-size:18px;min-height:48px;border:3px solid #ecd3b4;border-radius:12px;padding:6px 12px;color:#3b2414;background:#fffdf8;-webkit-user-select:text;user-select:text}
+.nmrow input:focus{outline:none;border-color:#e0703a}
+.namebox .danger{margin-top:8px}
+.mus{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:10px}
+.pick .play{font-size:14px;color:#e0703a}
 .btn.del{background:#c2412d;border-color:#c2412d;color:#fff}
 .note{font-size:14px;color:#7a5a40;margin-top:10px}
 .hudb{position:absolute;top:10px;left:10px;display:none;gap:8px}
@@ -95,7 +103,7 @@ button.snd{font-size:16px;color:var(--ink);background:transparent;border:2px sol
 </style>
 </head>
 <body>
-<header><h1>게코 런</h1><div class="wal" id="wal"></div></header>
+<header><h1>콩콩펫런</h1><div class="wal" id="wal"></div></header>
 <div class="tank" id="tank">
 <canvas id="c" width="900" height="400" aria-label="게임 화면"></canvas>
 <div class="hudb" id="hudb"><button id="bHome" type="button">홈</button><button id="bPause" type="button">일시정지</button></div>
@@ -105,7 +113,8 @@ button.snd{font-size:16px;color:var(--ink);background:transparent;border:2px sol
 <button class="btn main" data-go="maps" type="button">도전하기</button>
 <div class="row2"><button class="btn" data-go="zoo" type="button">동물원</button>
 <button class="btn" data-go="closet" type="button">옷장</button></div>
-<button class="btn" data-go="rank" type="button">내 기록 랭킹</button>
+<div class="row2"><button class="btn" data-go="rank" type="button">내 기록 랭킹</button>
+<button class="btn" data-go="music" type="button">배경음악</button></div>
 </div></div>
 
 <div class="scr" id="s-maps"><div class="top"><h2>어느 계절로 갈까?</h2><button class="btn" data-go="home" type="button">홈으로</button></div><div class="grid" id="mapGrid"></div></div>
@@ -113,7 +122,14 @@ button.snd{font-size:16px;color:var(--ink);background:transparent;border:2px sol
 <div class="scr" id="s-zoo"><div class="top"><h2>동물원 · 같이 달릴 친구 고르기</h2><button class="btn" data-go="home" type="button">홈으로</button></div><div class="grid" id="zooGrid"></div></div>
 
 <div class="scr" id="s-closet"><div class="top"><h2>옷장</h2><span id="closetWal"></span><button class="btn" data-go="home" type="button">홈으로</button></div>
-<div class="closet"><div><canvas id="closetCv"></canvas><div class="msg" id="msg"></div></div><div id="slots"></div></div></div>
+<div class="closet"><div><canvas id="closetCv"></canvas><div class="msg" id="msg"></div>
+<div class="namebox"><label for="nmIn" id="nmLbl">이름 짓기</label><div class="nmrow"><input id="nmIn" maxlength="10" autocomplete="off" enterkeyhint="done" placeholder="이름을 적어 주세요"><button class="btn" id="nmSave" type="button">저장</button></div>
+<button class="danger" id="nmReset" type="button">원래 이름으로</button></div></div><div id="slots"></div></div></div>
+
+<div class="scr" id="s-music"><div class="top"><h2>배경음악 고르기</h2><button class="btn" data-go="home" type="button">홈으로</button></div>
+<div class="mus"><button class="tab" id="mAuto" type="button">친구 따라 자동</button><button class="tab" id="mOff" type="button"></button><span class="note" id="mNow" style="margin:0"></span></div>
+<div class="grid" id="musGrid"></div>
+<p class="note">곡을 누르면 바로 바뀌어요. "친구 따라 자동"을 켜면 동물원에서 고른 친구의 노래가 나와요. 음악은 모두 게임 안에서 만들어서 인터넷 없이도 나와요.</p></div>
 
 <div class="scr" id="s-rank"><div class="top"><h2>내 기록 랭킹</h2><button class="btn" data-go="home" type="button">홈으로</button></div>
 <div class="tabs" id="rankTabs"></div><div class="stats" id="rankStats"></div><ol class="rank" id="rankList"></ol>
@@ -184,11 +200,57 @@ function addRecord(r){REC.push(r);REC.sort((a,b)=>b.s-a.s||a.t-b.t);if(REC.lengt
 try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist()}).catch(()=>{})}catch(e){}
 function save(){store.set('geckoRun.wallet',S.wallet);store.set('geckoRun.owned',S.owned);store.set('geckoRun.eq',S.eq);store.set('geckoRun.char',S.char);store.set('geckoRun.season',S.season);store.set('geckoRun.sound',S.sound);store.set('geckoRun.bests',S.best)}
 const charOf=id=>CHARS.find(c=>c.id===id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let NAMES=store.get('geckoRun.names',{});if(!NAMES||typeof NAMES!=='object')NAMES={};
+const nm=id=>(typeof NAMES[id]==='string'&&NAMES[id])||(charOf(id)||{name:'?'}).name;
 
 // ---------- sound ----------
 let ac=null;
 function beep(f1,f2,dur,type,vol){if(!S.sound)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),gn=ac.createGain(),t=ac.currentTime;o.type=type||'square';o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);gn.gain.setValueAtTime(vol||.08,t);gn.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(gn).connect(ac.destination);o.start(t);o.stop(t+dur)}catch(e){}}
 const sfx={jump(){beep(420,820,.14,'square',.06)},jump2(){beep(620,1150,.14,'square',.06)},eat(){beep(900,1500,.09,'triangle',.12);setTimeout(()=>beep(1200,1800,.08,'triangle',.1),70)},hit(){beep(300,60,.4,'sawtooth',.1)},level(){beep(660,990,.12,'triangle',.1);setTimeout(()=>beep(990,1320,.15,'triangle',.1),120)},tap(){beep(700,900,.06,'triangle',.07)},buy(){beep(800,1600,.2,'triangle',.1)}};
+
+// ---------- background music (코드로 연주, 파일 없음) ----------
+const SCALES={maj:[0,2,4,5,7,9,11],pen:[0,2,4,7,9],hmin:[0,2,3,5,7,8,11]};
+const TRACKS=[
+ {id:'t1',ch:'crested',name:'크레스티드 산책',mood:'밝고 경쾌해요',bpm:118,wave:'square',root:72,scale:'maj',prog:[0,9,5,7],drums:1,
+  mel:[0,2,4,2,4,5,4,-1,2,4,5,4,2,1,0,-1,0,2,4,7,6,4,5,-1,4,2,1,2,0,-1,-1,-1]},
+ {id:'t2',ch:'leopard',name:'점박이 디스코',mood:'통통 튀어요',bpm:132,wave:'square',root:69,scale:'pen',prog:[0,0,5,7],drums:1,fifth:1,
+  mel:[0,-1,2,3,-1,2,0,-1,3,4,3,2,0,-1,-1,-1,5,-1,4,3,2,3,4,-1,3,2,0,1,0,-1,0,-1]},
+ {id:'t3',ch:'fattail',name:'통통 꼬리 행진',mood:'씩씩해요',bpm:104,wave:'triangle',root:67,scale:'maj',prog:[0,7,5,0],drums:1,
+  mel:[4,-1,4,-1,5,4,2,-1,3,-1,3,-1,4,3,1,-1,2,-1,2,3,4,4,5,-1,4,2,1,-1,0,-1,-1,-1]},
+ {id:'t4',ch:'cat',name:'고양이 낮잠',mood:'포근하고 느려요',bpm:84,wave:'sine',root:76,scale:'maj',prog:[0,7,9,5],drums:0,
+  mel:[4,-1,2,-1,3,-1,1,-1,2,-1,0,-1,1,2,3,-1,4,-1,2,-1,5,4,3,-1,2,-1,1,-1,0,-1,-1,-1]},
+ {id:'t5',ch:'dog',name:'멍멍 신나게',mood:'빠르고 신나요',bpm:150,wave:'square',root:72,scale:'maj',prog:[0,5,7,0],drums:1,fifth:1,
+  mel:[0,2,4,0,4,5,7,-1,7,5,4,2,4,-1,2,-1,0,2,4,5,7,9,7,-1,5,4,2,1,0,-1,0,-1]},
+ {id:'t6',ch:'snake',name:'스르륵 사막',mood:'신비로워요',bpm:108,wave:'sawtooth',root:69,scale:'hmin',prog:[0,0,5,7],drums:1,
+  mel:[0,-1,1,2,4,-1,3,2,1,-1,2,1,0,-1,-1,-1,4,-1,5,6,7,-1,6,5,4,3,2,1,0,-1,-1,-1]}];
+const MUS={on:store.get('geckoRun.music',true)!==false,pick:store.get('geckoRun.track','auto')};
+if(MUS.pick!=='auto'&&!TRACKS.some(t=>t.id===MUS.pick))MUS.pick='auto';
+let mTimer=null,mTrack=null,mMaster=null,mStep=0,mNext=0,noiseBuf=null,unlocked=false;
+function actx(){ac=ac||new (window.AudioContext||window.webkitAudioContext)();return ac}
+const trackNow=()=>MUS.pick==='auto'?TRACKS.find(t=>t.ch===S.char):TRACKS.find(t=>t.id===MUS.pick);
+function musicStart(force){
+ if(!unlocked)return;
+ if(!MUS.on){musicStop();return}
+ try{actx();if(ac.state==='suspended')ac.resume()}catch(e){return}
+ const t=trackNow();if(!t||(t===mTrack&&mTimer&&!force))return;
+ musicStop();mTrack=t;mMaster=ac.createGain();mMaster.gain.setValueAtTime(.0001,ac.currentTime);mMaster.gain.linearRampToValueAtTime(t.wave==='sine'?.13:.07,ac.currentTime+.4);mMaster.connect(ac.destination);
+ mStep=0;mNext=ac.currentTime+.1;mTimer=setInterval(mSched,25);
+}
+function musicStop(){if(mTimer)clearInterval(mTimer);mTimer=null;mTrack=null;if(mMaster){const m=mMaster;try{m.gain.setTargetAtTime(0,ac.currentTime,.06)}catch(e){}setTimeout(()=>{try{m.disconnect()}catch(e){}},500)}mMaster=null}
+function mSched(){if(!mTrack||!mMaster)return;const dt=60/mTrack.bpm/2;if(mNext<ac.currentTime-.5)mNext=ac.currentTime+.05;while(mNext<ac.currentTime+.15){mPlay(mTrack,mStep,mNext,dt);mStep=(mStep+1)%32;mNext+=dt}}
+function mNote(m,time,dur,type,vol){const o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.value=440*Math.pow(2,(m-69)/12);gn.gain.setValueAtTime(.0001,time);gn.gain.linearRampToValueAtTime(vol,time+.012);gn.gain.exponentialRampToValueAtTime(.0001,time+dur);o.connect(gn).connect(mMaster);o.start(time);o.stop(time+dur+.03)}
+function mKick(time){const o=ac.createOscillator(),gn=ac.createGain();o.frequency.setValueAtTime(150,time);o.frequency.exponentialRampToValueAtTime(45,time+.12);gn.gain.setValueAtTime(.9,time);gn.gain.exponentialRampToValueAtTime(.0001,time+.16);o.connect(gn).connect(mMaster);o.start(time);o.stop(time+.18)}
+function mHat(time){if(!noiseBuf){noiseBuf=ac.createBuffer(1,ac.sampleRate*.05|0,ac.sampleRate);const d=noiseBuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+ const n=ac.createBufferSource(),f=ac.createBiquadFilter(),gn=ac.createGain();n.buffer=noiseBuf;f.type='highpass';f.frequency.value=6500;gn.gain.setValueAtTime(.25,time);gn.gain.exponentialRampToValueAtTime(.0001,time+.05);n.connect(f).connect(gn).connect(mMaster);n.start(time)}
+function mPlay(t,st,time,dt){
+ const bar=st>>3,b=st&7,sc=SCALES[t.scale],d=t.mel[st];
+ if(d>=0)mNote(t.root+sc[d%sc.length]+12*Math.floor(d/sc.length),time,dt*1.6,t.wave,t.wave==='sine'?.55:t.wave==='sawtooth'?.14:.22);
+ if(b%2===0)mNote(t.root+t.prog[bar]-24+(t.fifth&&(b===2||b===6)?7:0),time,dt*1.8,'triangle',.5);
+ if(t.drums){if(b===0||b===4)mKick(time);if(b%2===1)mHat(time)}
+}
+function unlockAudio(){if(unlocked)return;unlocked=true;musicStart()}
+window.addEventListener('pointerdown',unlockAudio,true);window.addEventListener('keydown',unlockAudio,true);
 
 // ---------- drawing helpers ----------
 function el(c,x,y,rx,ry,rot){c.beginPath();c.ellipse(x,y,rx,ry,rot||0,0,7);c.fill()}
@@ -367,7 +429,7 @@ function gameOver(){
  $('overT').textContent=g.newBest?'새 최고 기록!':'앗, 부딪혔어요';
  $('overP').textContent='점수 '+g.score+' · 귀뚜라미 '+g.bugs+'마리';
  $('overB').textContent=SEASONS[S.season].name+' 최고 기록 '+S.best[S.season];
- const rec={s:g.score,b:g.bugs,se:S.season,ch:S.char,t:Date.now()};addRecord(rec);lastRec=rec;
+ const rec={s:g.score,b:g.bugs,se:S.season,ch:S.char,t:Date.now()};if(NAMES[S.char])rec.n=NAMES[S.char];addRecord(rec);lastRec=rec;
  const all=REC.indexOf(rec)+1,sea=REC.filter(r=>r.se===S.season).indexOf(rec)+1;
  $('overR').textContent=all>0&&all<=10?'내 기록 전체 '+all+'등!':(sea>0&&sea<=10?SEASONS[S.season].name+' 맵 '+sea+'등!':'');
  setTimeout(()=>{if(g.state==='over'&&screen==='game'){$('s-over').classList.add('on');$('bAgain').focus({preventScroll:true})}},450);
@@ -461,11 +523,12 @@ function show(name){
  $('hudb').classList.toggle('on',name==='game');
  $('tank').classList.toggle('menu',name!=='game'&&name!=='home');
  if(name!=='game'&&g.state==='run')g.state='pause';
- if(name==='home')$('homeName').textContent='오늘의 친구 · '+charOf(S.char).name;
+ if(name==='home')$('homeName').textContent='오늘의 친구 · '+nm(S.char);
  if(name==='maps')renderMaps();
  if(name==='zoo')renderZoo();
  if(name==='closet')renderCloset();
  if(name==='rank')renderRank();
+ if(name==='music')renderMusic();
  if(name!=='game')$('s-'+name).classList.add('on');
  updWallet();
 }
@@ -476,7 +539,7 @@ function renderMaps(){
 }
 function renderZoo(){
  const gEl=$('zooGrid');
- gEl.innerHTML=CHARS.map(c=>`<button class="pick${c.id===S.char?' sel':''}" data-ch="${c.id}" type="button"><canvas></canvas>${c.name}<small>${c.id===S.char?'함께 달리는 중':'고르기'}</small></button>`).join('');
+ gEl.innerHTML=CHARS.map(c=>`<button class="pick${c.id===S.char?' sel':''}" data-ch="${c.id}" type="button"><canvas></canvas>${esc(nm(c.id))}<small>${NAMES[c.id]?c.name+' · ':''}${c.id===S.char?'함께 달리는 중':'고르기'}</small></button>`).join('');
  previews=[];for(const b of gEl.children)previews.push(charPreview(b.querySelector('canvas'),b.dataset.ch,'#fdf3e3'));
 }
 function renderCloset(){
@@ -484,6 +547,7 @@ function renderCloset(){
   ITEMS.filter(i=>i.slot===sl).map(i=>{const own=S.owned.includes(i.id),on=S.eq[sl]===i.id;
    return `<button class="item${on?' on':''}${own?'':' lock'}" data-it="${i.id}" type="button">${i.name}<small>${on?'착용 중':own?'가지고 있어요':'귀뚜라미 '+i.cost}</small></button>`}).join('')+`</div></div>`).join('');
  const k=$('closetCv');k._s=null;previews=[charPreview(k,S.char,'#fff')];
+ if(document.activeElement!==$('nmIn'))$('nmIn').value=NAMES[S.char]||'';$('nmIn').placeholder=charOf(S.char).name;$('nmLbl').textContent=charOf(S.char).name+' 이름 짓기';
 }
 function clickItem(id){
  const it=ITEMS.find(i=>i.id===id);if(!it)return;const m=$('msg');m.textContent='';
@@ -502,18 +566,39 @@ function renderRank(){
  const todayBest=list.filter(r=>r.t>=today.getTime()).reduce((m,r)=>Math.max(m,r.s),0);
  const totalBugs=list.reduce((m,r)=>m+(r.b||0),0);
  $('rankStats').innerHTML=`<span>최고 점수 <b>${list[0]?list[0].s:0}</b></span><span>오늘 최고 <b>${todayBest}</b></span><span>저장된 판 <b>${list.length}</b></span>`+(rankTab==='all'?`<span>지금까지 한 판 <b>${PLAYS}</b></span>`:'')+`<span>귀뚜라미 <b>${totalBugs}</b></span>`;
- $('rankList').innerHTML=list.length?list.slice(0,10).map((r,i)=>`<li class="${r===lastRec?'new':''}"><span class="no">${i+1}</span><span class="who">${(charOf(r.ch)||{name:'?'}).name} · ${SEASONS[r.se].name}<small>${fmtDate(r.t)} · 귀뚜라미 ${r.b||0}마리${r===lastRec?' · 방금 기록':''}</small></span><span class="sc">${r.s}</span></li>`).join(''):'<li class="empty" style="display:block">아직 기록이 없어요. 한 판 달려 볼까요?</li>';
+ $('rankList').innerHTML=list.length?list.slice(0,10).map((r,i)=>`<li class="${r===lastRec?'new':''}"><span class="no">${i+1}</span><span class="who">${esc(r.n||(charOf(r.ch)||{name:'?'}).name)} · ${SEASONS[r.se].name}<small>${r.n&&charOf(r.ch)?charOf(r.ch).name+' · ':''}${fmtDate(r.t)} · 귀뚜라미 ${r.b||0}마리${r===lastRec?' · 방금 기록':''}</small></span><span class="sc">${r.s}</span></li>`).join(''):'<li class="empty" style="display:block">아직 기록이 없어요. 한 판 달려 볼까요?</li>';
 }
 function clearRecords(){$('s-confirm').classList.add('on');$('cfNo').focus({preventScroll:true})}
 function closeConfirm(){$('s-confirm').classList.remove('on');$('bClear').focus({preventScroll:true})}
 function doClear(){REC=[];PLAYS=0;lastRec=null;S.best={spring:0,summer:0,autumn:0,winter:0};store.set('geckoRun.records',REC);store.set('geckoRun.plays',0);save();$('s-confirm').classList.remove('on');renderRank()}
-function startGame(se){S.season=se;save();amb=[];resetRun();show('game')}
+function saveName(reset){
+ const m=$('msg');let v=reset?'':$('nmIn').value.replace(/\s+/g,' ').trim().slice(0,10);
+ if(v)NAMES[S.char]=v;else delete NAMES[S.char];store.set('geckoRun.names',NAMES);
+ $('nmIn').value=NAMES[S.char]||'';$('nmIn').blur();sfx.buy();m.style.color='#2f8a4a';
+ m.textContent=v?'이제 이름은 "'+v+'"예요!':'원래 이름 "'+charOf(S.char).name+'"(으)로 돌아왔어요.';renderCloset();updWallet();
+}
+function renderMusic(){
+ const cur=trackNow();
+ $('mAuto').classList.toggle('on',MUS.pick==='auto');
+ $('mOff').textContent=MUS.on?'음악 켜짐':'음악 꺼짐';$('mOff').classList.toggle('on',MUS.on);
+ $('mNow').textContent=MUS.on?'지금: '+(cur?cur.name:''):'음악이 꺼져 있어요';
+ const gEl=$('musGrid');
+ gEl.innerHTML=TRACKS.map(t=>`<button class="pick${t===cur&&MUS.pick!=='auto'?' sel':''}${t===cur&&MUS.pick==='auto'?' sel':''}" data-tr="${t.id}" type="button"><canvas></canvas>${t.name}<small>${esc(nm(t.ch))}의 노래</small><small>${t.mood}</small><span class="play">${t===cur&&MUS.on?'재생 중':'눌러서 듣기'}</span></button>`).join('');
+ previews=[];for(const b of gEl.children){const t=TRACKS.find(x=>x.id===b.dataset.tr);previews.push(charPreview(b.querySelector('canvas'),t.ch,'#fdf3e3'))}
+}
+function pickTrack(id){MUS.pick=id;MUS.on=true;store.set('geckoRun.track',id);store.set('geckoRun.music',true);unlocked=true;musicStart(true);renderMusic()}
+function startGame(se){S.season=se;save();amb=[];resetRun();show('game');musicStart()}
 
 // ---------- input ----------
 document.addEventListener('click',e=>{
  const go=e.target.closest('[data-go]');if(go){sfx.tap();show(go.dataset.go);return}
  const se=e.target.closest('[data-se]');if(se){startGame(se.dataset.se);return}
- const ch=e.target.closest('[data-ch]');if(ch){S.char=ch.dataset.ch;save();sfx.tap();renderZoo();return}
+ const ch=e.target.closest('[data-ch]');if(ch){S.char=ch.dataset.ch;save();sfx.tap();renderZoo();musicStart();return}
+ const tr=e.target.closest('[data-tr]');if(tr){pickTrack(tr.dataset.tr);return}
+ if(e.target.id==='mAuto'){pickTrack('auto');return}
+ if(e.target.id==='mOff'){MUS.on=!MUS.on;store.set('geckoRun.music',MUS.on);unlocked=true;if(MUS.on)musicStart(true);else musicStop();renderMusic();return}
+ if(e.target.id==='nmSave'){saveName(false);return}
+ if(e.target.id==='nmReset'){saveName(true);return}
  const rt=e.target.closest('[data-rt]');if(rt){rankTab=rt.dataset.rt;sfx.tap();renderRank();return}
  if(e.target.id==='bClear'){clearRecords();return}
  if(e.target.id==='cfNo'||e.target.id==='s-confirm'){closeConfirm();return}
@@ -525,6 +610,7 @@ window.addEventListener('pointerup',release);
 function pause(){if(g.state!=='run')return;g.state='pause';$('s-pause').classList.add('on')}
 function resume(){g.state='run';$('s-pause').classList.remove('on')}
 window.addEventListener('keydown',e=>{
+ if(e.target&&e.target.id==='nmIn'){if(e.key==='Enter'&&!e.isComposing){e.preventDefault();saveName(false)}return}
  if($('s-confirm').classList.contains('on')){if(e.code==='Escape')closeConfirm();return}
  if(screen==='home'&&(e.code==='Space'||e.code==='Enter')&&!(e.target&&e.target.closest&&e.target.closest('button'))){e.preventDefault();press();return}
  if(screen!=='game')return;
@@ -536,9 +622,9 @@ $('bPause').addEventListener('click',()=>{if(g.state==='run')pause();else if(g.s
 $('bHome').addEventListener('click',()=>show('home'));
 $('bResume').addEventListener('click',resume);
 $('bAgain').addEventListener('click',again);
-const snd=$('snd');const sndTxt=()=>{snd.textContent=S.sound?'소리 켜짐':'소리 꺼짐'};sndTxt();
+const snd=$('snd');const sndTxt=()=>{snd.textContent=S.sound?'효과음 켜짐':'효과음 꺼짐'};sndTxt();
 snd.addEventListener('click',()=>{S.sound=!S.sound;save();sndTxt();sfx.tap()});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='game')pause()});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&screen==='game')pause();try{if(ac){if(document.hidden)ac.suspend();else ac.resume()}}catch(e){}});
 window.addEventListener('resize',()=>{dpr=R();cv.width=W*dpr;cv.height=H*dpr;if(screen==='maps')renderMaps();if(screen==='zoo')renderZoo();if(screen==='closet')renderCloset()});
 
 // ---------- loop ----------
