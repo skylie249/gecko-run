@@ -141,7 +141,7 @@ button.snd{font-size:16px;color:var(--ink);background:transparent;border:2px sol
 <div class="hudb" id="hudb"><button id="bHome" type="button">홈</button><button id="bPause" type="button">일시정지</button></div>
 
 <div class="scr clear" id="s-home"><div class="card">
-<h2 id="homeName"></h2><p id="homeAb" style="color:#e0703a"></p><p id="homeWal"></p>
+<h2 id="homeName"></h2><p id="homeAb" style="color:#e0703a"></p><p id="homeWal"></p><p class="note" id="homeNote" style="color:#7c3aed;margin:4px 0 8px" hidden></p>
 <button class="btn main" data-go="maps" type="button">도전하기</button>
 <div class="row2"><button class="btn" data-go="zoo" type="button">동물원</button>
 <button class="btn" data-go="closet" type="button">옷장</button></div>
@@ -229,13 +229,35 @@ const OBS={rock:{w:44,h:30},log:{w:70,h:36},cactus:{w:34,h:62},cactusB:{w:40,h:7
 
 // ---------- storage ----------
 const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// 저장 버전: 진행 기록은 이 브라우저에 남아서 새 버전에도 그대로 이어져요.
+// 새 버전에서 저장 방식이 바뀌어 예전 기록과 맞지 않으면 SAVE_VER를 올리고, 바뀐 항목만 RESETS에 적어 그 항목만 처음부터 시작해요.
+const SAVE_VER=2;
+const SAVE_LABEL={'geckoRun.cexp':'친구 레벨','geckoRun.ctop':'친구 최고 점수','geckoRun.form':'친구 모습','geckoRun.partner':'짝꿍','geckoRun.owned':'옷','geckoRun.eq':'입은 옷','geckoRun.wallet':'귀뚜라미','geckoRun.records':'기록','geckoRun.plays':'판 수','geckoRun.bests':'최고 기록','geckoRun.names':'이름'};
+const RESETS={
+ // 2: 예시 없음(저장 버전 관리 시작). 앞으로 예: 3:['geckoRun.cexp'] 이면 3버전에서 친구 레벨만 처음부터.
+};
+let saveNote='';
+(function migrate(){try{
+ const ls=localStorage;let old=+ls.getItem('geckoRun.saveVer')||0;
+ if(!old){let any=false;for(let i=0;i<ls.length;i++)if((ls.key(i)||'').startsWith('geckoRun.')){any=true;break}old=any?1:SAVE_VER}
+ if(old>SAVE_VER)old=SAVE_VER; // 더 새 버전에서 저장된 경우: 지우지 않음
+ const gone=[];
+ for(let v=old+1;v<=SAVE_VER;v++)for(const k of RESETS[v]||[]){if(ls.getItem(k)!=null){ls.removeItem(k);const l=SAVE_LABEL[k];if(l&&!gone.includes(l))gone.push(l)}}
+ // 읽을 수 없게 깨진 항목은 그 항목만 지움
+ for(let i=ls.length-1;i>=0;i--){const k=ls.key(i)||'';if(!k.startsWith('geckoRun.'))continue;try{JSON.parse(ls.getItem(k))}catch(e){ls.removeItem(k);const l=SAVE_LABEL[k];if(l&&!gone.includes(l))gone.push(l)}}
+ ls.setItem('geckoRun.saveVer',String(SAVE_VER));
+ if(gone.length)saveNote='새 버전에 맞춰 처음부터 시작해요: '+gone.join(', ')+'. 나머지 기록은 그대로예요!';
+}catch(e){}})();
 const S={wallet:+store.get('geckoRun.wallet',0)||0,owned:store.get('geckoRun.owned',['bow','glasses']),eq:store.get('geckoRun.eq',{hat:'',face:'',neck:'',back:''}),
  char:store.get('geckoRun.char','crested'),season:store.get('geckoRun.season','summer'),sound:store.get('geckoRun.sound',true),best:store.get('geckoRun.bests',null)};
 if(!S.best||typeof S.best!=='object')S.best={spring:0,summer:+store.get('geckoRun.best',0)||0,autumn:0,winter:0};
 if(!CHARS.some(c=>c.id===S.char))S.char='crested';
 if(!SEASONS[S.season])S.season='summer';
 if(!Array.isArray(S.owned))S.owned=['bow','glasses'];
-if(!S.eq||typeof S.eq!=='object')S.eq={hat:'',face:'',neck:''};
+if(!S.eq||typeof S.eq!=='object')S.eq={hat:'',face:'',neck:'',back:''};
+// 새 버전에서 없어진 옷은 빼고, 남은 건 그대로 유지
+S.owned=S.owned.filter(id=>ITEMS.some(it=>it.id===id));
+for(const sl of ['hat','face','neck','back']){const id=S.eq[sl];if(typeof id!=='string'||(id&&!S.owned.includes(id)))S.eq[sl]=''}
 // 판마다 기록: 점수 높은 순으로 최대 500개 보관 (브라우저 데이터가 지워지기 전까지 유지)
 let REC=store.get('geckoRun.records',[]);if(!Array.isArray(REC))REC=[];
 REC=REC.filter(r=>r&&typeof r.s==='number'&&SEASONS[r.se]);
@@ -872,6 +894,7 @@ function loop(now){
  if(T%2===0)for(const f of previews)f();
  requestAnimationFrame(loop);
 }
+if(saveNote){const n=$('homeNote');n.textContent=saveNote;n.hidden=false;document.addEventListener('click',e=>{if(e.target.closest('[data-go]'))n.hidden=true},{once:false})}
 show('home');requestAnimationFrame(loop);
 // offline: register service worker where allowed (https or localhost)
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
