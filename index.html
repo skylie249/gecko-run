@@ -34,8 +34,8 @@ header{width:min(1100px,100%);box-sizing:border-box;padding-inline:8px!important
 h1{margin:0;font-size:clamp(30px,5vw,44px);line-height:1.05;font-weight:400;color:var(--frame)}
 .wal{font-size:18px;color:var(--soft)}
 .tank{width:min(1100px,100% - 2*max(3vw,12px));flex:none;border:10px solid var(--frame);border-radius:22px;background:#bfe4f0;box-shadow:0 10px 0 rgba(0,0,0,.12);overflow:hidden;position:relative;touch-action:none;color:#3b2414}
-#c{display:block;width:100%;height:auto;aspect-ratio:900/400;cursor:pointer}
-.tank.menu{min-height:min(560px,var(--mh,78vh))}.tank.menu #c{position:absolute;inset:0;height:100%;object-fit:cover}
+#c{display:block;width:100%;height:auto;aspect-ratio:900/var(--wh,400);cursor:pointer}
+.tank.menu{min-height:var(--gh,min(560px,var(--mh,78vh)))}.tank.menu #c{position:absolute;inset:0;height:100%;object-fit:cover}
 #mapGrid{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
 .scr{position:absolute;inset:0;overflow:auto;display:none;padding:14px 16px;background:rgba(255,247,232,.93)}
 .scr.on{display:block}
@@ -196,7 +196,9 @@ const $=id=>document.getElementById(id);
 const cv=$('c'),ctx=cv.getContext('2d');
 const W=900,H=400,GROUND=330;
 const R=()=>Math.min(window.devicePixelRatio||1,2);
-let dpr=R();cv.width=W*dpr;cv.height=H*dpr;
+// 화면이 세로로 넉넉하면(태블릿 4:3 등) 하늘·땅을 위아래로 늘려 게임을 크게 보여 줌
+let TOPX=0,BOTX=0;const VH=()=>H+TOPX+BOTX;
+let dpr=R();cv.width=W*dpr;cv.height=VH()*dpr;
 
 // ---------- data ----------
 const CHARS=[
@@ -681,7 +683,7 @@ function drawDemo(){
 function updParts(){for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.12;p.life--}parts=parts.filter(p=>p.life>0)}
 function updAmb(sp){
  const a=SEASONS[S.season].amb;
- if(a&&amb.length<26&&Math.random()<.25)amb.push({x:Math.random()*W*1.2,y:-10,vx:-.6-Math.random(),vy:a==='snow'?.8+Math.random():.6+Math.random()*.6,r:a==='snow'?2+Math.random()*2.5:4+Math.random()*2,rot:Math.random()*6,a});
+ if(a&&amb.length<26&&Math.random()<.25)amb.push({x:Math.random()*W*1.2,y:-10-TOPX,vx:-.6-Math.random(),vy:a==='snow'?.8+Math.random():.6+Math.random()*.6,r:a==='snow'?2+Math.random()*2.5:4+Math.random()*2,rot:Math.random()*6,a});
  for(const p of amb){p.x+=p.vx-sp*.15;p.y+=p.vy;p.rot+=.04}
  amb=amb.filter(p=>p.y<GROUND+20&&p.x>-20&&p.a===a);
 }
@@ -689,7 +691,8 @@ function drawAmb(c){for(const p of amb){c.save();c.translate(p.x+Math.sin(p.rot)
 
 // ---------- main render ----------
 function draw(){
- ctx.setTransform(dpr,0,0,dpr,0,0);
+ ctx.setTransform(dpr,0,0,dpr,0,TOPX*dpr);
+ if(TOPX||BOTX){const s=SEASONS[S.season];ctx.fillStyle=s.sky[0];ctx.fillRect(0,-TOPX-1,W,TOPX+1);ctx.fillStyle=s.ground;ctx.fillRect(0,H-1,W,BOTX+2)}
  const inGame=screen==='game',dist=inGame?g.dist:demo;
  scene(ctx,S.season,dist);
  if(inGame){if(g.star)drawStar(ctx,g.star.x,g.star.y+Math.sin(g.star.ph)*6,16,g.star.ph);for(const o of obs)drawObs(ctx,o);for(const b of bugs)cricket(ctx,b.x,b.y+(b.trail?0:Math.sin(b.ph)*6))}
@@ -709,6 +712,7 @@ function draw(){
  for(const p of parts){ctx.globalAlpha=Math.max(0,p.life/24);ctx.fillStyle=p.c;el(ctx,p.x,p.y,p.r,p.r)}ctx.globalAlpha=1;
  drawAmb(ctx);
  if(inGame){
+  ctx.save();ctx.translate(0,-TOPX); // 점수·안내는 늘어난 화면의 맨 위에
   ctx.fillStyle='#3b2414';ctx.textBaseline='top';ctx.textAlign='right';ctx.font='26px Jua, sans-serif';
   ctx.fillText(String(g.score).padStart(5,'0'),W-20,16);
   ctx.font='20px Jua, sans-serif';ctx.fillText('귀뚜라미 × '+g.bugs,W-20,48);
@@ -725,6 +729,7 @@ function draw(){
   if(g.bonus>0){ctx.fillStyle='rgba(0,0,0,.12)';rr(ctx,W/2-100,112,200,8,4);ctx.fill();ctx.fillStyle='#2f8a4a';rr(ctx,W/2-100,112,200*g.bonus/240,8,4);ctx.fill()}
   ctx.textAlign='center';
   if(g.state==='ready'){ctx.fillStyle='rgba(255,247,232,.92)';rr(ctx,W/2-250,120,500,128,22);ctx.fill();ctx.strokeStyle='#e0703a';ctx.lineWidth=4;ctx.stroke();ctx.fillStyle='#e0703a';ctx.font='32px Jua, sans-serif';ctx.fillText(SEASONS[S.season].name+' 맵',W/2,134);ctx.fillStyle='#3b2414';ctx.font='22px Jua, sans-serif';ctx.fillText(TOUCH?'화면을 탭하면 출발!':'탭하거나 스페이스를 누르면 출발!',W/2,176);ctx.fillStyle='#7a5a40';ctx.font='18px Jua, sans-serif';ctx.fillText(levelOf(S.char)>=COMBO_LV?'무지개 별을 먹으면 짝꿍 '+nm(partnerOf(S.char))+'의 '+charOf(partnerOf(S.char)).ab+' '+comboSec(levelOf(S.char))+'초!':'Lv.'+levelOf(S.char)+' · '+charOf(S.char).ab+': '+charOf(S.char).ad,W/2,212)}
+  ctx.restore();
  }
 }
 
@@ -874,6 +879,12 @@ function layout(){
  const avail=Math.max(160,vh-hh-hp.offsetHeight-14);
  const side=vw<700?16:Math.max(24,vw*.05);
  const w=Math.max(260,Math.min(1400,vw-side,(avail-2*bw)*900/400+2*bw));
+ // 남는 세로 공간만큼 게임 세계를 위(하늘)·아래(땅)로 늘림. 최대 900:640
+ const iw=w-2*bw,wh=Math.round(Math.max(400,Math.min(640,(avail-2*bw)*900/iw)));
+ const ex=wh-400,nt=Math.round(ex*.7),nb=ex-nt;
+ if(nt!==TOPX||nb!==BOTX){TOPX=nt;BOTX=nb;cv.height=VH()*dpr}
+ tk.style.setProperty('--wh',String(wh));
+ tk.style.setProperty('--gh',Math.max(iw*wh/900+2*bw,Math.min(560,avail))+'px');
  tk.style.width=w+'px';hd.style.width=hp.style.width=Math.min(vw,w+16)+'px';tk.style.setProperty('--mh',avail+'px');
  const portraitPhone=TOUCH&&vh>vw&&vw<600;
  $('rot').classList.toggle('on',portraitPhone&&!rotSkip);
@@ -881,7 +892,7 @@ function layout(){
 layout();setTimeout(layout,300);if(document.fonts&&document.fonts.ready)document.fonts.ready.then(layout);
 window.addEventListener('orientationchange',()=>setTimeout(layout,250));
 $('rotOk').addEventListener('click',()=>{rotSkip=true;layout()});
-window.addEventListener('resize',()=>{layout();dpr=R();cv.width=W*dpr;cv.height=H*dpr;if(screen==='maps')renderMaps();if(screen==='zoo')renderZoo();if(screen==='closet')renderCloset()});
+window.addEventListener('resize',()=>{layout();dpr=R();cv.width=W*dpr;cv.height=VH()*dpr;if(screen==='maps')renderMaps();if(screen==='zoo')renderZoo();if(screen==='closet')renderCloset()});
 
 // ---------- loop ----------
 let last=performance.now(),acc=0;const STEP=1000/60;
