@@ -113,6 +113,8 @@ button.snd{font-size:16px;color:var(--ink);background:transparent;border:2px sol
  header{padding:4px max(3vw,12px) 2px}h1{font-size:24px}.wal{font-size:15px}
  .tank{border-width:6px;border-radius:16px;box-shadow:0 5px 0 rgba(0,0,0,.12)}
  .help{padding:4px max(3vw,12px) 6px;font-size:13px}button.snd{font-size:13px;min-height:34px;padding:4px 12px}
+ /* 낮은 가로 화면: 도움말 줄을 숨기고 효과음 단추만 오른쪽 아래 구석에 띄워 게임 상자를 최대한 크게 */
+ .help{position:fixed;right:max(4px,env(safe-area-inset-right));bottom:max(4px,env(safe-area-inset-bottom));width:auto!important;padding:0!important;z-index:20}.help .hl{display:none}button.snd{background:var(--bg);font-size:12px;min-height:30px;padding:2px 10px;opacity:.85}
  .scr{padding:8px 10px}.scr.clear{padding:6px 2%}
  .top{margin-bottom:6px}.top h2{font-size:20px}
  .btn{font-size:16px;min-height:40px;padding:4px 16px}.btn.main{font-size:18px}
@@ -876,7 +878,8 @@ function layout(){
  const vw=document.documentElement.clientWidth,vh=window.innerHeight,hd=document.querySelector('header'),hp=document.querySelector('.help'),tk=$('tank');
  const bw=parseFloat(getComputedStyle(tk).borderLeftWidth)||10;
  const hh=hd.offsetHeight;
- const avail=Math.max(160,vh-hh-hp.offsetHeight-14);
+ const hph=getComputedStyle(hp).position==='fixed'?0:hp.offsetHeight;
+ const avail=Math.max(160,vh-hh-hph-14);
  const side=vw<700?16:Math.max(24,vw*.05);
  const w=Math.max(260,Math.min(1400,vw-side,(avail-2*bw)*900/400+2*bw));
  // 남는 세로 공간만큼 게임 세계를 위(하늘)·아래(땅)로 늘림. 최대 900:640
@@ -885,7 +888,7 @@ function layout(){
  if(nt!==TOPX||nb!==BOTX){TOPX=nt;BOTX=nb;cv.height=VH()*dpr}
  tk.style.setProperty('--wh',String(wh));
  tk.style.setProperty('--gh',Math.max(iw*wh/900+2*bw,Math.min(560,avail))+'px');
- tk.style.width=w+'px';hd.style.width=hp.style.width=Math.min(vw,w+16)+'px';tk.style.setProperty('--mh',avail+'px');
+ tk.style.width=w+'px';hd.style.width=Math.min(vw,w+16)+'px';hp.style.width=hph?Math.min(vw,w+16)+'px':'';tk.style.setProperty('--mh',avail+'px');
  const portraitPhone=TOUCH&&vh>vw&&vw<600;
  $('rot').classList.toggle('on',portraitPhone&&!rotSkip);
 }
